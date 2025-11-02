@@ -1,0 +1,24 @@
+<!-- wizards/document_share_wizard_views.xml -->
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_document_share_wizard_form" model="ir.ui.view">
+        <field name="name">document.share.wizard.form</field>
+        <field name="model">document.share.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Partager des Documents">
+                <group>
+                    <field name="document_ids" widget="many2many_tags"/>
+                    <field name="user_ids" widget="many2many_tags"/>
+                    <field name="send_email"/>
+                    <field name="access_duration"/>
+                </group>
+                <separator string="Message (optionnel)"/>
+                <field name="message" nolabel="1" placeholder="Message à envoyer avec le partage..."/>
+                <footer>
+                    <button name="action_share" type="object" string="Partager" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

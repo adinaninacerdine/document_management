@@ -1,0 +1,34 @@
+<!-- data/document_stages.xml -->
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="stage_draft" model="document.stage">
+            <field name="name">Brouillon</field>
+            <field name="sequence">10</field>
+            <field name="is_default">True</field>
+        </record>
+        
+        <record id="stage_review" model="document.stage">
+            <field name="name">En Révision</field>
+            <field name="sequence">20</field>
+        </record>
+        
+        <record id="stage_approved" model="document.stage">
+            <field name="name">Approuvé</field>
+            <field name="sequence">30</field>
+        </record>
+        
+        <record id="stage_published" model="document.stage">
+            <field name="name">Publié</field>
+            <field name="sequence">40</field>
+            <field name="is_closed">True</field>
+        </record>
+        
+        <record id="stage_archived" model="document.stage">
+            <field name="name">Archivé</field>
+            <field name="sequence">50</field>
+            <field name="is_closed">True</field>
+            <field name="fold_in_kanban">True</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,415 @@
+<!-- views/document_views.xml -->
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_document_document_tree" model="ir.ui.view">
+        <field name="name">document.document.tree</field>
+        <field name="model">document.document</field>
+        <field name="arch" type="xml">
+            <tree string="Documents" 
+                  decoration-info="state=='draft'" 
+                  decoration-success="state=='approved'"
+                  decoration-warning="state=='pending_approval'"
+                  decoration-danger="state=='rejected' or is_expired==True"
+                  sample="1">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="file_name"/>
+                <field name="folder_id"/>
+                <field name="file_type"/>
+                <field name="file_size_display"/>
+                <field name="owner_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge" 
+                       decoration-info="state=='draft'"
+                       decoration-success="state=='approved'"
+                       decoration-warning="state=='pending_approval'"
+                       decoration-danger="state=='rejected'"/>
+                <field name="version"/>
+                <field name="is_expired" invisible="1"/>
+                <field name="create_date" optional="show"/>
+                <field name="priority" widget="priority" optional="show"/>
+                <button name="action_download" type="object" 
+                        icon="fa-download" title="Télécharger" class="btn-link"/>
+                <button name="action_preview" type="object" 
+                        icon="fa-eye" title="Aperçu" class="btn-link"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_document_document_form" model="ir.ui.view">
+        <field name="name">document.document.form</field>
+        <field name="model">document.document</field>
+        <field name="arch" type="xml">
+            <form string="Document">
+                <header>
+                    <button name="action_send_for_approval" type="object" 
+                            string="Envoyer pour Approbation" class="btn-primary"
+                            attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_approve" type="object" 
+                            string="Approuver" class="btn-success"
+                            groups="document_management.group_document_manager"
+                            attrs="{'invisible': [('state', 'not in', ['draft', 'pending_approval'])]}"/>
+                    <button name="action_reject" type="object" 
+                            string="Rejeter" class="btn-warning"
+                            groups="document_management.group_document_manager"
+                            attrs="{'invisible': [('state', 'not in', ['draft', 'pending_approval'])]}"/>
+                    <button name="action_archive" type="object" 
+                            string="Archiver" 
+                            attrs="{'invisible': [('state', '=', 'archived')]}"/>
+                    <button name="action_unarchive" type="object" 
+                            string="Désarchiver" 
+                            attrs="{'invisible': [('state', '!=', 'archived')]}"/>
+                    <button name="action_create_version" type="object" 
+                            string="Nouvelle Version" class="btn-info"
+                            attrs="{'invisible': [('state', '!=', 'approved')]}"/>
+                    <button name="action_share" type="object" 
+                            string="Partager" icon="fa-share-alt"/>
+                    <field name="state" widget="statusbar" 
+                           statusbar_visible="draft,pending_approval,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" 
+                                name="action_download" icon="fa-download">
+                            <field name="download_count" widget="statinfo" 
+                                   string="Téléchargements"/>
+                        </button>
+                        <button class="oe_stat_button" type="object" 
+                                name="action_preview" icon="fa-eye">
+                            <field name="view_count" widget="statinfo" 
+                                   string="Vues"/>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_open_versions" icon="fa-history"
+                                attrs="{'invisible': [('child_ids', '=', [])]}">
+                            <field name="child_ids" invisible="1"/>
+                            <span class="o_stat_text">Versions</span>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Expiré" bg_color="bg-danger"
+                            attrs="{'invisible': [('is_expired', '=', False)]}"/>
+                    <widget name="web_ribbon" title="Archivé" bg_color="bg-info"
+                            attrs="{'invisible': [('state', '!=', 'archived')]}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="priority" widget="priority" class="mr-3"/>
+                            <field name="name" placeholder="Nom du document..." 
+                                   class="o_text_overflow"/>
+                        </h1>
+                        <div class="o_row">
+                            <field name="reference" readonly="1" class="mr-3"/>
+                            <field name="version" readonly="1"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group name="document_info" string="Information du Document">
+                            <field name="file" filename="file_name" 
+                                   widget="binary" required="1"/>
+                            <field name="file_name" required="1"/>
+                            <field name="file_type" readonly="1"/>
+                            <field name="file_size_display" readonly="1"/>
+                            <field name="mime_type" readonly="1" groups="base.group_no_one"/>
+                            <field name="checksum" readonly="1" groups="base.group_no_one"/>
+                        </group>
+                        <group name="organization" string="Organisation">
+                            <field name="folder_id" 
+                                   options="{'no_create_edit': False}"/>
+                            <field name="category_id"/>
+                            <field name="tag_ids" widget="many2many_tags" 
+                                   options="{'color_field': 'color', 'no_create_edit': False}"
+                                   placeholder="Ajouter des tags..."/>
+                            <field name="stage_id" options="{'no_create_edit': False}"/>
+                        </group>
+                        <group name="ownership" string="Propriété">
+                            <field name="owner_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="partner_id"/>
+                            <field name="access_level"/>
+                        </group>
+                        <group name="dates" string="Dates">
+                            <field name="date_deadline"/>
+                            <field name="expiry_date"/>
+                            <field name="is_expired" invisible="1"/>
+                            <field name="create_date" readonly="1"/>
+                            <field name="write_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" 
+                                   placeholder="Entrez une description du document..."/>
+                            <group>
+                                <field name="keywords" 
+                                       placeholder="Mots-clés séparés par des virgules..."/>
+                            </group>
+                        </page>
+                        <page string="Permissions" name="permissions">
+                            <group>
+                                <group string="Utilisateurs Autorisés">
+                                    <field name="allowed_user_ids" nolabel="1">
+                                        <tree>
+                                            <field name="name"/>
+                                            <field name="login"/>
+                                        </tree>
+                                    </field>
+                                </group>
+                                <group string="Groupes Autorisés">
+                                    <field name="allowed_group_ids" nolabel="1">
+                                        <tree>
+                                            <field name="name"/>
+                                            <field name="category_id"/>
+                                        </tree>
+                                    </field>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Versions" name="versions" 
+                              attrs="{'invisible': [('parent_id', '=', False), ('child_ids', '=', [])]}">
+                            <field name="parent_id" readonly="1" 
+                                   attrs="{'invisible': [('parent_id', '=', False)]}"/>
+                            <field name="is_current_version" readonly="1"/>
+                            <separator string="Historique des Versions"/>
+                            <field name="child_ids" readonly="1">
+                                <tree>
+                                    <field name="version"/>
+                                    <field name="name"/>
+                                    <field name="create_date"/>
+                                    <field name="create_uid"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="is_current_version"/>
+                                    <button name="action_download" type="object" 
+                                            icon="fa-download" title="Télécharger"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Partage" name="sharing">
+                            <group>
+                                <field name="is_shared" readonly="1"/>
+                                <field name="share_link" readonly="1" 
+                                       attrs="{'invisible': [('is_shared', '=', False)]}"
+                                       widget="CopyClipboardChar"/>
+                                <field name="share_token" readonly="1" 
+                                       groups="base.group_no_one"
+                                       attrs="{'invisible': [('share_token', '=', False)]}"/>
+                                <field name="share_expiry" 
+                                       attrs="{'invisible': [('is_shared', '=', False)]}"/>
+                            </group>
+                            <button name="generate_share_token" type="object" 
+                                    string="Générer un Lien de Partage" 
+                                    class="btn-primary"
+                                    attrs="{'invisible': [('is_shared', '=', True)]}"/>
+                        </page>
+                        <page string="Informations Système" name="system" groups="base.group_no_one">
+                            <group>
+                                <group>
+                                    <field name="res_model"/>
+                                    <field name="res_id"/>
+                                    <field name="active"/>
+                                </group>
+                                <group>
+                                    <field name="last_access_date" readonly="1"/>
+                                    <field name="last_access_user_id" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" groups="base.group_user"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_document_document_kanban" model="ir.ui.view">
+        <field name="name">document.document.kanban</field>
+        <field name="model">document.document</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="file_type"/>
+                <field name="state"/>
+                <field name="owner_id"/>
+                <field name="folder_id"/>
+                <field name="color"/>
+                <field name="priority"/>
+                <field name="tag_ids"/>
+                <field name="is_expired"/>
+                <field name="activity_ids"/>
+                <field name="activity_state"/>
+                <progressbar field="activity_state" 
+                            colors='{"planned": "success", "overdue": "danger", "today": "warning"}'/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="#{!selection_mode ? kanban_color(record.color.raw_value) : ''} 
+                                          oe_kanban_card oe_kanban_global_click">
+                            <div class="o_dropdown_kanban dropdown">
+                                <a class="dropdown-toggle o-no-caret btn" 
+                                   role="button" 
+                                   data-toggle="dropdown" 
+                                   data-display="static" 
+                                   href="#" 
+                                   aria-label="Dropdown menu" 
+                                   title="Dropdown menu">
+                                    <span class="fa fa-ellipsis-v"/>
+                                </a>
+                                <div class="dropdown-menu" role="menu">
+                                    <a t-if="widget.editable" role="menuitem" 
+                                       type="edit" class="dropdown-item">Modifier</a>
+                                    <a t-if="widget.deletable" role="menuitem" 
+                                       type="delete" class="dropdown-item">Supprimer</a>
+                                    <div role="separator" class="dropdown-divider"/>
+                                    <ul class="oe_kanban_colorpicker" data-field="color"/>
+                                </div>
+                            </div>
+                            <div class="oe_kanban_content">
+                                <div class="o_kanban_record_top">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title">
+                                            <field name="priority" widget="priority"/>
+                                            <span t-if="record.is_expired.raw_value" 
+                                                  class="fa fa-exclamation-triangle text-danger" 
+                                                  title="Expiré"/>
+                                            <field name="name"/>
+                                        </strong>
+                                        <small class="o_kanban_record_subtitle text-muted">
+                                            <field name="reference"/>
+                                            <span> - </span>
+                                            <field name="file_type"/>
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="text-muted">
+                                    <i class="fa fa-folder-o" title="Dossier"/>
+                                    <field name="folder_id"/>
+                                </div>
+                                <field name="tag_ids" widget="many2many_tags" 
+                                       options="{'color_field': 'color'}"/>
+                                <div class="o_kanban_record_bottom">
+                                    <div class="oe_kanban_bottom_left">
+                                        <field name="state" widget="label_selection" 
+                                               options="{'classes': {'draft': 'default', 
+                                                                    'pending_approval': 'warning',
+                                                                    'approved': 'success',
+                                                                    'rejected': 'danger',
+                                                                    'archived': 'info'}}"/>
+                                        <field name="activity_ids" widget="kanban_activity"/>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right">
+                                        <field name="owner_id" widget="many2one_avatar_user"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_document_document_search" model="ir.ui.view">
+        <field name="name">document.document.search</field>
+        <field name="model">document.document</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Document" 
+                       filter_domain="['|', '|', '|', 
+                                      ('name', 'ilike', self),
+                                      ('reference', 'ilike', self),
+                                      ('file_name', 'ilike', self),
+                                      ('keywords', 'ilike', self)]"/>
+                <field name="folder_id"/>
+                <field name="category_id"/>
+                <field name="tag_ids"/>
+                <field name="owner_id"/>
+                <field name="partner_id"/>
+                <filter name="my_documents" 
+                        string="Mes Documents" 
+                        domain="[('owner_id', '=', uid)]"/>
+                <filter name="shared_with_me" 
+                        string="Partagés avec Moi" 
+                        domain="[('allowed_user_ids', 'in', [uid])]"/>
+                <separator/>
+                <filter name="draft" 
+                        string="Brouillon" 
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="pending_approval" 
+                        string="En Attente" 
+                        domain="[('state', '=', 'pending_approval')]"/>
+                <filter name="approved" 
+                        string="Approuvé" 
+                        domain="[('state', '=', 'approved')]"/>
+                <filter name="rejected" 
+                        string="Rejeté" 
+                        domain="[('state', '=', 'rejected')]"/>
+                <separator/>
+                <filter name="expired" 
+                        string="Expiré" 
+                        domain="[('is_expired', '=', True)]"/>
+                <filter name="current_version" 
+                        string="Version Actuelle" 
+                        domain="[('is_current_version', '=', True)]"/>
+                <separator/>
+                <filter name="filter_create_date" 
+                        date="create_date" 
+                        string="Date de Création"/>
+                <filter name="activities_overdue"
+                        string="Activités en Retard"
+                        domain="[('my_activity_date_deadline', '&lt;', context_today().strftime('%Y-%m-%d'))]"
+                        help="Afficher tous les enregistrements avec des activités en retard"/>
+                <filter name="activities_today"
+                        string="Activités Aujourd'hui"
+                        domain="[('my_activity_date_deadline', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Grouper par">
+                    <filter name="group_by_folder" 
+                            string="Dossier" 
+                            context="{'group_by': 'folder_id'}"/>
+                    <filter name="group_by_category" 
+                            string="Catégorie" 
+                            context="{'group_by': 'category_id'}"/>
+                    <filter name="group_by_type" 
+                            string="Type de Fichier" 
+                            context="{'group_by': 'file_type'}"/>
+                    <filter name="group_by_state" 
+                            string="État" 
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_by_owner" 
+                            string="Propriétaire" 
+                            context="{'group_by': 'owner_id'}"/>
+                    <filter name="group_by_partner" 
+                            string="Partenaire" 
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_by_create_date" 
+                            string="Date de Création" 
+                            context="{'group_by': 'create_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_document_document" model="ir.actions.act_window">
+        <field name="name">Documents</field>
+        <field name="res_model">document.document</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="search_view_id" ref="view_document_document_search"/>
+        <field name="context">{'search_default_my_documents': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créer votre premier document
+            </p>
+            <p>
+                Gérez tous vos documents en un seul endroit.
+                Organisez-les par dossiers, ajoutez des tags,
+                et partagez-les avec votre équipe.
+            </p>
+        </field>
+    </record>
+</odoo>

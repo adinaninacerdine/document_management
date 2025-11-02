@@ -1,0 +1,128 @@
+<!-- views/document_folder_views.xml -->
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_document_folder_tree" model="ir.ui.view">
+        <field name="name">document.folder.tree</field>
+        <field name="model">document.folder</field>
+        <field name="arch" type="xml">
+            <tree string="Dossiers">
+                <field name="sequence" widget="handle"/>
+                <field name="complete_name"/>
+                <field name="document_count"/>
+                <field name="total_document_count"/>
+                <field name="owner_id" widget="many2one_avatar_user"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_document_folder_form" model="ir.ui.view">
+        <field name="name">document.folder.form</field>
+        <field name="model">document.folder</field>
+        <field name="arch" type="xml">
+            <form string="Dossier">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" 
+                                name="action_open_documents" icon="fa-file-text-o">
+                            <field name="document_count" widget="statinfo" string="Documents"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-folder-open-o">
+                            <field name="total_document_count" widget="statinfo" 
+                                   string="Total (avec sous-dossiers)"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Racine" 
+                            attrs="{'invisible': [('is_root', '=', False)]}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Nom du dossier..."/>
+                        </h1>
+                        <field name="complete_name" readonly="1" class="text-muted"/>
+                    </div>
+                    <group>
+                        <group name="folder_info">
+                            <field name="parent_id"/>
+                            <field name="sequence"/>
+                            <field name="color" widget="color_picker"/>
+                            <field name="icon" placeholder="fa-folder"/>
+                        </group>
+                        <group name="ownership">
+                            <field name="owner_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="access_level"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" 
+                                   placeholder="Description du dossier..."/>
+                        </page>
+                        <page string="Permissions" name="permissions">
+                            <group>
+                                <group string="Utilisateurs Autorisés">
+                                    <field name="user_ids" nolabel="1">
+                                        <tree>
+                                            <field name="name"/>
+                                            <field name="login"/>
+                                        </tree>
+                                    </field>
+                                </group>
+                                <group string="Groupes Autorisés">
+                                    <field name="group_ids" nolabel="1">
+                                        <tree>
+                                            <field name="name"/>
+                                        </tree>
+                                    </field>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Sous-Dossiers" name="subfolders">
+                            <field name="child_ids">
+                                <tree>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="document_count"/>
+                                    <field name="owner_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Documents" name="documents">
+                            <field name="document_ids" readonly="1">
+                                <tree>
+                                    <field name="reference"/>
+                                    <field name="name"/>
+                                    <field name="file_type"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_document_folder" model="ir.actions.act_window">
+        <field name="name">Dossiers</field>
+        <field name="res_model">document.folder</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créer votre premier dossier
+            </p>
+            <p>
+                Organisez vos documents en dossiers hiérarchiques.
+            </p>
+        </field>
+    </record>
+</odoo>

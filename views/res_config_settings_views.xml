@@ -1,0 +1,36 @@
+<!-- views/res_config_settings_views.xml -->
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_document" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.document</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="30"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Documents" string="Documents" name="document_management">
+                    <block title="Gestion Documentaire">
+                        <setting help="Activer le versioning automatique des documents">
+                            <field name="document_versioning"/>
+                        </setting>
+                        <setting help="Activer l'OCR pour l'extraction de texte">
+                            <field name="document_ocr"/>
+                        </setting>
+                        <setting help="Taille maximale des fichiers (MB)">
+                            <field name="max_file_size"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_document_config_settings" model="ir.actions.act_window">
+        <field name="name">Paramètres</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'document_management'}</field>
+    </record>
+</odoo>

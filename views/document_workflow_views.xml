@@ -1,0 +1,43 @@
+<!-- views/document_workflow_views.xml -->
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_document_stage_tree" model="ir.ui.view">
+        <field name="name">document.stage.tree</field>
+        <field name="model">document.stage</field>
+        <field name="arch" type="xml">
+            <tree string="Étapes">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="is_default"/>
+                <field name="is_closed"/>
+                <field name="fold_in_kanban"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_document_stage_form" model="ir.ui.view">
+        <field name="name">document.stage.form</field>
+        <field name="model">document.stage</field>
+        <field name="arch" type="xml">
+            <form string="Étape">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="sequence"/>
+                        <field name="is_default"/>
+                        <field name="is_closed"/>
+                        <field name="fold_in_kanban"/>
+                    </group>
+                    <separator string="Exigences"/>
+                    <field name="requirements" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_document_stage" model="ir.actions.act_window">
+        <field name="name">Étapes de Workflow</field>
+        <field name="res_model">document.stage</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

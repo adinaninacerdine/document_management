@@ -1,0 +1,27 @@
+<!-- wizards/document_bulk_action_views.xml -->
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_document_bulk_action_wizard_form" model="ir.ui.view">
+        <field name="name">document.bulk.action.wizard.form</field>
+        <field name="model">document.bulk.action.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Actions en Masse">
+                <group>
+                    <field name="document_ids" invisible="1"/>
+                    <field name="action_type" widget="radio"/>
+                </group>
+                <group attrs="{'invisible': [('action_type', '!=', 'move')]}">
+                    <field name="folder_id" attrs="{'required': [('action_type', '=', 'move')]}"/>
+                </group>
+                <group attrs="{'invisible': [('action_type', '!=', 'tag')]}">
+                    <field name="tag_ids" widget="many2many_tags" 
+                           attrs="{'required': [('action_type', '=', 'tag')]}"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Appliquer" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

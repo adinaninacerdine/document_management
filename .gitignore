@@ -1,0 +1,11 @@
+*.pyc
+__pycache__/
+*.pyo
+*.egg-info
+*.egg
+.DS_Store
+*.log
+.vscode/
+.idea/
+*.swp
+*~

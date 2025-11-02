@@ -1,0 +1,41 @@
+<!-- views/document_category_views.xml -->
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Category Views -->
+    <record id="view_document_category_tree" model="ir.ui.view">
+        <field name="name">document.category.tree</field>
+        <field name="model">document.category</field>
+        <field name="arch" type="xml">
+            <tree string="Catégories">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="parent_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_document_category_form" model="ir.ui.view">
+        <field name="name">document.category.form</field>
+        <field name="model">document.category</field>
+        <field name="arch" type="xml">
+            <form string="Catégorie">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="parent_id"/>
+                        <field name="sequence"/>
+                        <field name="color" widget="color_picker"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_document_category" model="ir.actions.act_window">
+        <field name="name">Catégories</field>
+        <field name="res_model">document.category</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

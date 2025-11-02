@@ -1,0 +1,22 @@
+<!-- views/document_tag_views.xml -->
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tag Views -->
+    <record id="view_document_tag_tree" model="ir.ui.view">
+        <field name="name">document.tag.tree</field>
+        <field name="model">document.tag</field>
+        <field name="arch" type="xml">
+            <tree string="Tags" editable="bottom">
+                <field name="name"/>
+                <field name="color" widget="color_picker"/>
+                <field name="document_count"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_document_tag" model="ir.actions.act_window">
+        <field name="name">Tags</field>
+        <field name="res_model">document.tag</field>
+        <field name="view_mode">tree</field>
+    </record>
+</odoo>
