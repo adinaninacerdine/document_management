@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # wizards/document_share_wizard.py
 from odoo import models, fields, api
 
@@ -21,7 +22,7 @@ class DocumentShareWizard(models.TransientModel):
     )
 
     access_duration = fields.Integer(
-        string='Durée d\'Accès (jours)',
+        string='DurÃ©e d\'AccÃ¨s (jours)',
         default=30
     )
 
@@ -30,6 +31,6 @@ class DocumentShareWizard(models.TransientModel):
     )
 
     def action_share(self):
-        """Partage les documents avec les utilisateurs sélectionnés"""
-        # TODO: Implémenter la logique de partage
+        """Partage les documents avec les utilisateurs sÃ©lectionnÃ©s"""
+        # TODO: ImplÃ©menter la logique de partage
         return {'type': 'ir.actions.act_window_close'}
