@@ -1,5 +1,5 @@
 # models/document_tag.py
-from odoo import models, fields
+from odoo import models, fields, api
 
 class DocumentTag(models.Model):
     _name = 'document.tag'
